@@ -1,0 +1,37 @@
+# 接口框架
+fastapi==0.109.2
+uvicorn[standard]==0.27.1
+
+# Excel/表格处理（酒店流水、对账导出、银行流水解析）
+pandas==2.2.1
+openpyxl==3.1.2
+xlrd==2.0.1
+xlsxwriter==3.2.0
+
+# 数据校验、金额计算、高精度财务运算
+decimal-python==0.1.1
+pydantic==2.6.1
+pydantic-settings==2.2.1
+
+# 数据库（酒店PMS、应收台账存储） 这个现在可以没有
+sqlalchemy==2.0.25
+pymysql==1.1.0
+
+# 工具类
+python-dotenv==1.0.1
+requests==2.31.0
+loguru==0.7.2
+
+# 日期、财务周期计算（长住客月度台账）
+python-dateutil==2.8.2
+
+# 异步IO优化
+anyio==4.3.0
+
+
+
+
+
+
+python-multipart
+openpyxl
