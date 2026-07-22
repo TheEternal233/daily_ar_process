@@ -1,0 +1,52 @@
+import os
+from datetime import datetime
+from decimal import Decimal, InvalidOperation
+from typing import Optional, Callable
+from enum import Enum
+
+import pandas as pd
+from pydantic import BaseModel, Field, ValidationError
+
+from entity.bank_pre_auth import BankTransType, BankTransStatus
+from mapping.base import _to_decimal
+
+from mapping.bank_pre_auth_mapping import build_mapping as build_bank_map
+from mapping.pms_deposit_mapping import build_mapping as build_pms_deposit_map
+MAPPING_REGISTRY = {
+    "bank_pre_auth": build_bank_map,
+    "pms_deposit":build_pms_deposit_map,
+}
+
+def get_field_mapping(sheet_key: str):
+    if sheet_key not in MAPPING_REGISTRY:
+        raise KeyError(f"未注册报表映射 {sheet_key}")
+    builder = MAPPING_REGISTRY[sheet_key]
+    return builder()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
