@@ -4,17 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="7e1a9d49-8c1b-45f2-9cd5-77f13005d0eb" name="更改" comment="">
-      <change afterPath="$PROJECT_DIR$/cleaners/clean_nan_inf.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/mapping/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/mapping/bank_pre_auth_mapping.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/mapping/base.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/mapping/mapping_factory.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/mapping/pms_deposit_mapping.py" afterDir="false" />
+    <list default="true" id="7e1a9d49-8c1b-45f2-9cd5-77f13005d0eb" name="更改" comment="表格映射实体类">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.venv/Scripts/python.exe" beforeDir="false" afterPath="$PROJECT_DIR$/.venv/Scripts/python.exe" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.venv/Scripts/pythonw.exe" beforeDir="false" afterPath="$PROJECT_DIR$/.venv/Scripts/pythonw.exe" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.venv/pyvenv.cfg" beforeDir="false" afterPath="$PROJECT_DIR$/.venv/pyvenv.cfg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mapping/bank_pre_auth_mapping.py" beforeDir="false" afterPath="$PROJECT_DIR$/mapping/bank_pre_auth_mapping.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/routers/table_router.py" beforeDir="false" afterPath="$PROJECT_DIR$/routers/table_router.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/utils/excel_loder.py" beforeDir="false" afterPath="$PROJECT_DIR$/utils/excel_loder.py" afterDir="false" />
     </list>
@@ -68,6 +60,19 @@
       <option name="presentableId" value="Default" />
       <updated>1784613286005</updated>
     </task>
+    <task id="LOCAL-00001" summary="表格映射实体类">
+      <option name="closed" value="true" />
+      <created>1784685791841</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1784685791841</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
     <servers />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="表格映射实体类" />
+    <option name="LAST_COMMIT_MESSAGE" value="表格映射实体类" />
   </component>
 </project>

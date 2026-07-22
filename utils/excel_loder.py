@@ -69,6 +69,7 @@ class ExcelLoder:
                     entity = entity_cls(**row_data)
                     entity_list.append(entity)
                 except Exception as e:
+
                     error_rows.append({
                         "row_num": row_idx + 2,  # excel行号，跳过表头
                         "row_data": row_data,

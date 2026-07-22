@@ -1,7 +1,7 @@
 import os
 import tempfile
 from urllib import request
-
+from entity.bank_pre_auth import  BankPreAuthFlow as BankPreAuth
 from fastapi import APIRouter, UploadFile, File, Query
 
 from cleaners.clean_nan_inf import clean_nan_inf
@@ -17,7 +17,7 @@ excel_loder = ExcelLoder()
 @router.post("/upload")
 async def upload_table(
     file: UploadFile = File(...),
-    sheet_type: str = Query(..., description="报表类型：bank_pre_auth / pms_deposit")
+    sheet_type: str = Query(..., description="报表类型：bank_preauth / pms_deposit")
 ):
     # 获取文件名后缀校验
     filename = file.filename
@@ -92,8 +92,7 @@ async def upload_table(
 @router.post("/deposit_reconcile")
 async def deposit_reconcile(
     bank_file: UploadFile = File(..., description="银行预授权Excel"),
-    pms_file: UploadFile = File(..., description="PMS押金Excel")
-, BankPreAuth=None):
+    pms_file: UploadFile = File(..., description="PMS押金Excel")):
     # ===== 第一步：调用通用方法，分别解析两张表 =====
     try:
         # 解析银行预授权表格
@@ -124,14 +123,66 @@ async def deposit_reconcile(
     bank_only=[]
     conflict_pairs=[] #配对成功但基础校验冲突
 
+    # 遍历所有银行流水，执行匹配
+    for bank_row in bank_list:
+        bank_no=bank_row.bank_preauth_no
+        # 在PMS所索引查找
+        if bank_no in pms_index:
+            pms_row=pms_index[bank_no]
+            #基础校验：同一条单号，门店编码必须一致
+            if bank_row.store_code!=pms_row.store_code:
+                conflict_pairs.append({
+                    "bank":bank_row.model_dump(),
+                    "pms":pms_row.model_dump(),
+                    "err_msg": f"门店不匹配：银行门店{bank_row.store_code}，PMS门店{pms_row.store_code}",
+                })
+            else:
+                matched_pairs.append((bank_row,pms_row))
+                matched_bank_no.add(bank_no)
+        else:
+            # PMS找不到对应记录->银行单边待匹配
+            bank_only.append(bank_row.model_dump())
 
+    # 筛选pms单边
+    pms_only=[]
+    for pms_row in pms_list:
+        if pms_row.related_bank_preauth_no not in matched_bank_no:
+            pms_only.append(pms_row.model_dump())
     return clean_nan_inf({
         "code": 200,
-        "msg": "文件解析完成，等待匹配计算",
+        "msg": "解析与单据匹配完成",
         "data": {
             "bank_count": len(bank_list),
-            "bank_parse_error": bank_error,
             "pms_count": len(pms_list),
+            "matched_count": len(matched_pairs),
+            "bank_only_count": len(bank_only),
+            "pms_only_count": len(pms_only),
+            "conflict_count": len(conflict_pairs),
+            "sample_matched": [{"bank":b.model_dump(),"pms":p.model_dump()} for b,p in matched_pairs[:3]],
+            "bank_only_sample": bank_only[:3],
+            "pms_only_sample": pms_only[:3],
+            "conflict_sample": conflict_pairs[:3],
+            "bank_parse_error": bank_error,
             "pms_parse_error": pms_error
         }
     })
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
