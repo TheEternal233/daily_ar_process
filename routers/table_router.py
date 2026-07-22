@@ -6,6 +6,7 @@ from fastapi import APIRouter, UploadFile, File, Query
 
 from cleaners.clean_nan_inf import clean_nan_inf
 from entity.pms_deposit import PMSDepositTransaction
+from service.build_write_off_record import build_write_off_record
 from utils.excel_loder import ExcelLoder
 from mapping.mapping_factory import get_field_mapping
 
@@ -92,7 +93,8 @@ async def upload_table(
 @router.post("/deposit_reconcile")
 async def deposit_reconcile(
     bank_file: UploadFile = File(..., description="银行预授权Excel"),
-    pms_file: UploadFile = File(..., description="PMS押金Excel")):
+    pms_file: UploadFile = File(..., description="PMS押金Excel"),
+    export:bool=Query(False,description="true=直接下载Excel,false=返回json预览")):
     # ===== 第一步：调用通用方法，分别解析两张表 =====
     try:
         # 解析银行预授权表格
@@ -148,24 +150,71 @@ async def deposit_reconcile(
     for pms_row in pms_list:
         if pms_row.related_bank_preauth_no not in matched_bank_no:
             pms_only.append(pms_row.model_dump())
-    return clean_nan_inf({
-        "code": 200,
-        "msg": "解析与单据匹配完成",
-        "data": {
-            "bank_count": len(bank_list),
-            "pms_count": len(pms_list),
-            "matched_count": len(matched_pairs),
-            "bank_only_count": len(bank_only),
-            "pms_only_count": len(pms_only),
-            "conflict_count": len(conflict_pairs),
-            "sample_matched": [{"bank":b.model_dump(),"pms":p.model_dump()} for b,p in matched_pairs[:3]],
-            "bank_only_sample": bank_only[:3],
-            "pms_only_sample": pms_only[:3],
-            "conflict_sample": conflict_pairs[:3],
-            "bank_parse_error": bank_error,
-            "pms_parse_error": pms_error
-        }
-    })
+
+    # 第三步：执行冲销规则，生成入账记录
+    write_off_success_list=[]
+    write_off_fail_list=[]
+
+    for bank_row,pms_row in matched_pairs:
+        res=build_write_off_record(bank_row,pms_row)
+        if res.can_generate and res.write_off_record:
+            write_off_success_list.append(res.write_off_record.model_dump())
+        else:
+            write_off_fail_list.append(
+                {
+                    "bank": bank_row.model_dump(),
+                    "pms": pms_row.model_dump(),
+                    "fail_reason":res.err_msg
+                }
+
+            )
+    # 第五步，规整三大结果整合
+    write_off_list=write_off_success_list
+
+    pending_list=[]
+    for item in bank_only:
+        item["pending_type"]="银行单边（无对应PMS押金）"
+        pending_list.append(item)
+    for item in pms_only:
+        item["pending_type"]="PMS单边（无对应银行流水）"
+
+    error_list=[]
+    error_list.extend(conflict_pairs)
+    error_list.extend(write_off_fail_list)
+    # 分支
+    if export:
+        from utils.excel_exporter import build_reconcile_excel,get_excel_response
+        excel_buffer=build_reconcile_excel(write_off_list, pending_list, error_list)
+        return get_excel_response(excel_buffer)
+    else:
+        return clean_nan_inf({
+            "code": 200,
+            "msg": "解析、单据匹配、冲销计算完成",
+            "data": {
+                "bank_count": len(bank_list),
+                "pms_count": len(pms_list),
+                "matched_count": len(matched_pairs),
+                "bank_only_count": len(bank_only),
+                "pms_only_count": len(pms_only),
+                "conflict_count": len(conflict_pairs),
+                "write_off_success_count": len(write_off_success_list),
+                "write_off_fail_count": len(write_off_fail_list),
+
+                "write_off_list": write_off_list,
+                "pending_list": pending_list,
+                "error_list": error_list,
+
+                "write_off_success_sample": write_off_success_list[:5],
+                "write_off_fail_sample": write_off_fail_list[:3],
+                "sample_matched": [{"bank": b.model_dump(), "pms": p.model_dump()} for b, p in matched_pairs[:3]],
+                "bank_only_sample": bank_only[:3],
+                "pms_only_sample": pms_only[:3],
+                "conflict_sample": conflict_pairs[:3],
+                "bank_parse_error": bank_error,
+                "pms_parse_error": pms_error
+            }
+        })
+
 
 
 
