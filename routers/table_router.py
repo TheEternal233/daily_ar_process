@@ -18,7 +18,7 @@ excel_loder = ExcelLoder()
 @router.post("/upload")
 async def upload_table(
     file: UploadFile = File(...),
-    sheet_type: str = Query(..., description="报表类型：bank_preauth / pms_deposit")
+    sheet_type: str = Query(..., description="报表类型：bank_preauth / pms_deposit/pms_transaction/charge_off_classification")
 ):
     # 获取文件名后缀校验
     filename = file.filename

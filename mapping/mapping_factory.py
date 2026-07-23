@@ -12,9 +12,14 @@ from mapping.base import _to_decimal
 
 from mapping.bank_pre_auth_mapping import build_mapping as build_bank_map
 from mapping.pms_deposit_mapping import build_mapping as build_pms_deposit_map
+from mapping.pms_transaction_mapping import build_mapping as build_pms_transaction_map
+from mapping.charge_off_classification_mapping import build_mapping as build_charge_off_classification_map
+
 MAPPING_REGISTRY = {
     "bank_pre_auth": build_bank_map,
     "pms_deposit":build_pms_deposit_map,
+    "pms_transaction":build_pms_transaction_map,
+    "charge_off_classification":build_charge_off_classification_map,
 }
 
 def get_field_mapping(sheet_key: str):
