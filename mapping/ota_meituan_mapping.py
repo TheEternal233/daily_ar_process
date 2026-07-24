@@ -2,7 +2,21 @@ from decimal import Decimal
 import pandas as pd
 from entity.ota_settle import OrderSettleStatus
 from mapping.base import _to_decimal
-
+STATUS_TRANSLATE = {
+    "已离店结算": OrderSettleStatus.NORMAL,
+    "正常结算": OrderSettleStatus.NORMAL,
+    "待结算": OrderSettleStatus.NORMAL,
+    "已结算": OrderSettleStatus.NORMAL,
+    "全额退款": OrderSettleStatus.FULL_REFUND,
+    "已退款": OrderSettleStatus.FULL_REFUND,
+    "全额取消": OrderSettleStatus.FULL_REFUND,
+    "部分退款": OrderSettleStatus.PART_REFUND,
+    "NO_SHOW": OrderSettleStatus.NO_SHOW,
+    "NoShow未入住": OrderSettleStatus.NO_SHOW,
+    "未入住": OrderSettleStatus.NO_SHOW,
+    "取消订单": OrderSettleStatus.CANCEL,
+    "已取消": OrderSettleStatus.CANCEL,
+}
 SIMPLE_MAP = {
     "美团订单ID": "platform_order_id",
     "联系人": "guest_name",
@@ -20,7 +34,7 @@ CONVERT_MAP = {
     "退款金额": ("refund_amount", lambda v: _to_decimal(v) if pd.notna(v) else Decimal(0)),
     "奖励金": ("reward_bonus", lambda v: _to_decimal(v) if pd.notna(v) else Decimal(0)),
     "酒店应收实结": ("hotel_real_income", lambda v: _to_decimal(v)),
-    "订单状态": ("settle_status", lambda v: OrderSettleStatus(v.strip())),
+    "订单状态": ("settle_status", lambda v: STATUS_TRANSLATE.get(v.strip(), None)),
 }
 
 
